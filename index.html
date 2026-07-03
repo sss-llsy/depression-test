@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>抑郁程度测评 - PHQ-9量表</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .step {
+            display: none;
+        }
+
+        .step.active {
+            display: block;
+        }
+
+        .intro-text {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            line-height: 1.8;
+            color: #666;
+        }
+
+        .intro-text strong {
+            color: #333;
+        }
+
+        .disclaimer {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            border-radius: 5px;
+            font-size: 13px;
+            color: #856404;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 30px;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .question {
+            margin-bottom: 25px;
+        }
+
+        .question-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .option.selected {
+            border-color: #667eea;
+            background: #f0f2ff;
+        }
+
+        .option input {
+            display: none;
+        }
+
+        .option-radio {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #ccc;
+            border-radius: 50%;
+            margin-right: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .option.selected .option-radio {
+            border-color: #667eea;
+        }
+
+        .option.selected .option-radio::after {
+            content: '';
+            width: 10px;
+            height: 10px;
+            background: #667eea;
+            border-radius: 50%;
+        }
+
+        .option-text {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .progress {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .progress-dot {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: #999;
+        }
+
+        .progress-dot.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .progress-dot.done {
+            background: #4caf50;
+            color: white;
+        }
+
+        .result {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .result-score {
+            font-size: 60px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .result-level {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            padding: 10px 20px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        .level-normal { background: #d4edda; color: #155724; }
+        .level-mild { background: #d1ecf1; color: #0c5460; }
+        .level-moderate { background: #fff3cd; color: #856404; }
+        .level-moderate-severe { background: #f8d7da; color: #721c24; }
+        .level-severe { background: #f8d7da; color: #721c24; }
+
+        .result-advice {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: left;
+            font-size: 14px;
+            line-height: 1.8;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .result-advice h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #666;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+            box-shadow: none;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #999;
+            font-size: 12px;
+            border-top: 1px solid #eee;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                border-radius: 0;
+                min-height: 100vh;
+            }
+            .header {
+                padding: 20px;
+            }
+            .content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📋 抑郁程度测评</h1>
+            <p>PHQ-9 健康问卷</p>
+        </div>
+
+        <div class="content">
+            <!-- 步骤1：说明页 -->
+            <div class="step active" id="step-intro">
+                <div class="intro-text">
+                    <h3>关于PHQ-9量表</h3>
+                    <p>PHQ-9（患者健康问卷-9）是国际上广泛使用的抑郁筛查工具，由美国精神医学会开发，已被全球多个国家和地区的医疗机构采用。</p>
+                    <br>
+                    <p><strong>测评说明：</strong></p>
+                    <p>在过去两周内，您是否被以下症状困扰？（0=完全没有，1=有几天，2=超过一周，3=几乎每天）</p>
+                </div>
+
+                <div class="disclaimer">
+                    <strong>⚠️ 免责声明：</strong><br>
+                    本测评为自测工具，结果仅供参考，不作为诊断依据。如您感到不适，请及时寻求专业心理咨询师或精神科医生的帮助。
+                </div>
+
+                <button class="btn" onclick="startTest()">开始测评</button>
+            </div>
+
+            <!-- 步骤2：答题页 -->
+            <div class="step" id="step-question">
+                <div class="progress" id="progress"></div>
+                <div id="question-container"></div>
+                <div class="nav-buttons">
+                    <button class="btn btn-secondary" id="btn-prev" onclick="prevQuestion()">上一题</button>
+                    <button class="btn" id="btn-next" onclick="nextQuestion()" disabled>下一题</button>
+                </div>
+            </div>
+
+            <!-- 步骤3：结果页 -->
+            <div class="step" id="step-result">
+                <div class="result">
+                    <div class="result-score" id="score">0</div>
+                    <div class="result-level" id="level">正常</div>
+                    <div class="result-advice" id="advice">
+                        <h3>建议</h3>
+                        <p>您的测评结果显示心理状态良好。继续保持健康的生活习惯，适当运动，保持良好睡眠。</p>
+                    </div>
+                </div>
+
+                <button class="btn" onclick="restartTest()">重新测评</button>
+            </div>
+        </div>
+
+        <div class="footer">
+            本工具仅供参考，不替代专业诊断
+        </div>
+    </div>
+
+    <script>
+        // PHQ-9量表题目
+        const questions = [
+            {
+                text: "1. 做事时提不起劲或没有兴趣",
+                options: ["完全没有", "有几天", "超过一周", "几乎每天"]
+            },
+            {
+                text: "2. 感到心情低落、沮丧或绝望",
+                options: ["完全没有", "有几天", "超过一周", "几乎每天"]
+            },
+            {
+                text: "3. 入睡困难、睡不安或睡眠过多",
+                options: ["完全没有", "有几天", "超过一周", "几乎每天"]
+            },
+            {
+                text: "4. 感觉疲倦或没有活力",
+                options: ["完全没有", "有几天", "超过一周", "几乎每天"]
+            },
+            {
+                text: "5. 食欲不振或吃太多",
+                options: ["完全没有", "有几天", "超过一周", "几乎每天"]
+            },
+            {
+                text: "6. 觉得自己很糟 — 或觉得自己很失败，或让自己或家人失望",
+                options: ["完全没有", "有几天", "超过一周", "几乎每天"]
+            },
+            {
+                text: "7. 对事物专注有困难，例如阅读报纸或看电视时",
+                options: ["完全没有", "有几天", "超过一周", "几乎每天"]
+            },
+            {
+                text: "8. 动作或说话速度缓慢到别人可察觉的程度？或正好相反 — 坐立不安、动来动去的情况比平常更严重",
+                options: ["完全没有", "有几天", "超过一周", "几乎每天"]
+            },
+            {
+                text: "9. 有不如死掉或用某种方式伤害自己的念头",
+                options: ["完全没有", "有几天", "超过一周", "几乎每天"]
+            }
+        ];
+
+        let currentQuestion = 0;
+        let answers = new Array(9).fill(-1);
+
+        // 显示指定步骤
+        function showStep(stepId) {
+            document.querySelectorAll('.step').forEach(step => {
+                step.classList.remove('active');
+            });
+            document.getElementById(stepId).classList.add('active');
+        }
+
+        // 开始测评
+        function startTest() {
+            currentQuestion = 0;
+            answers = new Array(9).fill(-1);
+            renderProgress();
+            renderQuestion();
+            showStep('step-question');
+        }
+
+        // 渲染进度条
+        function renderProgress() {
+            const progress = document.getElementById('progress');
+            progress.innerHTML = questions.map((_, i) => `
+                <div class="progress-dot ${i < currentQuestion ? 'done' : i === currentQuestion ? 'active' : ''}">${i + 1}</div>
+            `).join('');
+        }
+
+        // 渲染当前题目
+        function renderQuestion() {
+            const container = document.getElementById('question-container');
+            const q = questions[currentQuestion];
+
+            container.innerHTML = `
+                <div class="question">
+                    <div class="question-title">${q.text}</div>
+                    <div class="options">
+                        ${q.options.map((opt, i) => `
+                            <label class="option ${answers[currentQuestion] === i ? 'selected' : ''}" onclick="selectOption(${i})">
+                                <input type="radio" name="q${currentQuestion}" value="${i}">
+                                <div class="option-radio"></div>
+                                <span class="option-text">${opt}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+
+            // 更新按钮状态
+            document.getElementById('btn-prev').style.display = currentQuestion === 0 ? 'none' : 'block';
+            document.getElementById('btn-next').textContent = currentQuestion === 8 ? '查看结果' : '下一题';
+            document.getElementById('btn-next').disabled = answers[currentQuestion] === -1;
+        }
+
+        // 选择答案
+        function selectOption(value) {
+            answers[currentQuestion] = value;
+            renderQuestion();
+        }
+
+        // 下一题
+        function nextQuestion() {
+            if (currentQuestion < 8) {
+                currentQuestion++;
+                renderProgress();
+                renderQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        // 上一题
+        function prevQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                renderProgress();
+                renderQuestion();
+            }
+        }
+
+        // 显示结果
+        function showResult() {
+            const score = answers.reduce((a, b) => a + b, 0);
+
+            let level, levelClass, advice;
+
+            if (score <= 4) {
+                level = "正常范围";
+                levelClass = "level-normal";
+                advice = "<h3>建议</h3><p>您的测评结果显示心理状态良好。继续保持健康的生活习惯，适当运动，保持良好睡眠。如有不适可再次测评。</p>";
+            } else if (score <= 9) {
+                level = "轻度抑郁";
+                levelClass = "level-mild";
+                advice = "<h3>建议</h3><p>您目前有轻度抑郁情绪。建议：</p><ul><li>适当增加户外活动，多晒太阳</li><li>保持规律作息，保证充足睡眠</li><li>与朋友聊天倾诉，释放压力</li><li>如症状持续或加重，建议咨询专业心理咨询师</li></ul>";
+            } else if (score <= 14) {
+                level = "中度抑郁";
+                levelClass = "level-moderate";
+                advice = "<h3>建议</h3><p>您目前有中度抑郁情绪。建议：</p><ul><li>建议尽快咨询专业心理咨询师</li><li>可以尝试正念冥想等放松训练</li><li>告诉家人或朋友你的状态，寻求支持</li><li>如果出现自杀念头，请立即寻求紧急帮助</li></ul>";
+            } else if (score <= 19) {
+                level = "中重度抑郁";
+                levelClass = "level-moderate-severe";
+                advice = "<h3>建议</h3><p>您目前有较明显的抑郁症状。建议：</p><ul><li>强烈建议寻求专业心理帮助</li><li>预约心理咨询师或精神科医生</li><li>告诉身边的亲人朋友，寻求陪伴支持</li><li>如果有任何自我伤害的想法，请拨打心理危机干预热线</li></ul>";
+            } else {
+                level = "重度抑郁";
+                levelClass = "level-severe";
+                advice = "<h3>建议</h3><p>您的测评结果提示可能存在重度抑郁。建议：</p><ul><li><strong>请立即寻求专业帮助！</strong></li><li>尽快联系心理咨询师或精神科医生</li><li>告诉身边的家人朋友，寻求陪同就诊</li><li>如有紧急危险，请拨打心理危机干预热线或120</li></ul>";
+            }
+
+            document.getElementById('score').textContent = score;
+            const levelEl = document.getElementById('level');
+            levelEl.textContent = level;
+            levelEl.className = 'result-level ' + levelClass;
+            document.getElementById('advice').innerHTML = advice;
+
+            showStep('step-result');
+        }
+
+        // 重新测评
+        function restartTest() {
+            startTest();
+        }
+    </script>
+</body>
+</html>
